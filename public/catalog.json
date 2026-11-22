@@ -1,0 +1,207 @@
+{
+  "actions": [
+    {
+      "id": "bike",
+      "label": "Cycled or walked instead of driving",
+      "sdg": 13,
+      "category": "transport",
+      "co2": 2.4,
+      "points": 30,
+      "emoji": "🚲"
+    },
+    {
+      "id": "transit",
+      "label": "Took public transport",
+      "sdg": 11,
+      "category": "transport",
+      "co2": 1.8,
+      "points": 25,
+      "emoji": "🚌"
+    },
+    {
+      "id": "plant-meal",
+      "label": "Ate a plant-based meal",
+      "sdg": 13,
+      "category": "food",
+      "co2": 1.5,
+      "points": 20,
+      "emoji": "🥗"
+    },
+    {
+      "id": "lights",
+      "label": "Switched off unused lights & devices",
+      "sdg": 13,
+      "category": "energy",
+      "co2": 0.4,
+      "points": 10,
+      "emoji": "💡"
+    },
+    {
+      "id": "cold-wash",
+      "label": "Washed clothes in cold water",
+      "sdg": 13,
+      "category": "energy",
+      "co2": 0.6,
+      "points": 10,
+      "emoji": "🧺"
+    },
+    {
+      "id": "no-plastic",
+      "label": "Refused single-use plastic",
+      "sdg": 12,
+      "category": "waste",
+      "co2": 0.2,
+      "points": 15,
+      "emoji": "🛍️"
+    },
+    {
+      "id": "recycle",
+      "label": "Sorted and recycled waste",
+      "sdg": 12,
+      "category": "waste",
+      "co2": 0.5,
+      "points": 15,
+      "emoji": "♻️"
+    },
+    {
+      "id": "compost",
+      "label": "Composted food scraps",
+      "sdg": 12,
+      "category": "waste",
+      "co2": 0.7,
+      "points": 20,
+      "emoji": "🌱"
+    },
+    {
+      "id": "repair",
+      "label": "Repaired or reused instead of buying",
+      "sdg": 12,
+      "category": "consumption",
+      "co2": 3.0,
+      "points": 35,
+      "emoji": "🧵"
+    },
+    {
+      "id": "secondhand",
+      "label": "Bought second-hand",
+      "sdg": 12,
+      "category": "consumption",
+      "co2": 2.0,
+      "points": 25,
+      "emoji": "🏷️"
+    },
+    {
+      "id": "cleanup",
+      "label": "Joined a local cleanup",
+      "sdg": 11,
+      "category": "community",
+      "co2": 0.5,
+      "points": 40,
+      "emoji": "🧹"
+    },
+    {
+      "id": "tree",
+      "label": "Planted a tree or plant",
+      "sdg": 13,
+      "category": "nature",
+      "co2": 1.0,
+      "points": 40,
+      "emoji": "🌳"
+    },
+    {
+      "id": "share",
+      "label": "Taught someone about climate action",
+      "sdg": 11,
+      "category": "community",
+      "co2": 0,
+      "points": 20,
+      "emoji": "📣"
+    }
+  ],
+  "videos": [
+    {
+      "id": "dcBXmj1nMTQ",
+      "title": "What is Climate Change? | Start Here",
+      "sdg": 13,
+      "topic": "basics",
+      "source": "Start Here"
+    },
+    {
+      "id": "G4H1N_yXBiA",
+      "title": "Causes and Effects of Climate Change",
+      "sdg": 13,
+      "topic": "basics",
+      "source": "National Geographic"
+    },
+    {
+      "id": "oJAbATJCugs",
+      "title": "Global Warming 101",
+      "sdg": 13,
+      "topic": "basics",
+      "source": "National Geographic"
+    },
+    {
+      "id": "EuwMB1Dal-4",
+      "title": "What is Climate Change? Explore the Causes",
+      "sdg": 13,
+      "topic": "basics",
+      "source": "Educational"
+    },
+    {
+      "id": "wbR-5mHI6bo",
+      "title": "Is It Too Late To Stop Climate Change?",
+      "sdg": 13,
+      "topic": "solutions",
+      "source": "Kurzgesagt"
+    },
+    {
+      "id": "ipVxxxqwBQw",
+      "title": "Who Is Responsible For Climate Change?",
+      "sdg": 13,
+      "topic": "policy",
+      "source": "Kurzgesagt"
+    },
+    {
+      "id": "yiw6_JakZFc",
+      "title": "Can YOU Fix Climate Change?",
+      "sdg": 11,
+      "topic": "individual action",
+      "source": "Kurzgesagt"
+    },
+    {
+      "id": "LxgMdjyw8uw",
+      "title": "We WILL Fix Climate Change!",
+      "sdg": 11,
+      "topic": "energy & cities",
+      "source": "Kurzgesagt"
+    },
+    {
+      "id": "Sv7OHfpIRfU",
+      "title": "Climate change (according to a kid)",
+      "sdg": 13,
+      "topic": "basics",
+      "source": "Kids"
+    },
+    {
+      "id": "9GorqroigqM",
+      "title": "The Story of Stuff",
+      "sdg": 12,
+      "topic": "consumption",
+      "source": "The Story of Stuff"
+    },
+    {
+      "id": "RS7IzU2VJIQ",
+      "title": "Plastic Pollution: How Humans are Turning the World into Plastic",
+      "sdg": 12,
+      "topic": "waste",
+      "source": "Kurzgesagt"
+    },
+    {
+      "id": "zCRKvDyyHmI",
+      "title": "Explaining the Circular Economy",
+      "sdg": 12,
+      "topic": "circular economy",
+      "source": "Animated essay"
+    }
+  ]
+}
