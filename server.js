@@ -42,47 +42,119 @@ function recommendFor(state){
 
 function readBody(req){return new Promise((resolve,reject)=>{let body='',bytes=0;req.on('data',chunk=>{bytes+=chunk.length;if(bytes>300000){reject(fail(413,'Request too large'));req.destroy();return}body+=chunk});req.on('end',()=>{try{resolve(JSON.parse(body||'{}'))}catch{reject(fail(400,'Invalid JSON'))}});req.on('error',reject)})}
 function validDate(s){return typeof s==='string'&&s.length<40&&!Number.isNaN(Date.parse(s))}
-const CHAT_SYSTEM_PROMPT='You are the EcoStream AI Assistant, a friendly and practical sustainability guide built into the EcoStream web app. Help users with everyday eco-actions, sustainability tips, UN Sustainable Development Goals (SDG 13 Climate Action, SDG 12 Responsible Consumption, SDG 11 Sustainable Cities), and using EcoStream features: logging 13 eco-actions on the Tracker, watching 12 curated climate videos (+15 pts each), maintaining daily streaks, leveling up (every 200 XP), unlocking 12 achievement badges, checking weekly goals, and exploring personalized recommendations. Mention when relevant that EcoStream CO2 numbers are illustrative educational estimates. Keep replies concise, encouraging, and easy to read (2 to 4 short sentences or a brief list).';
-async function handleChat(b){
- const message=typeof b?.message==='string'?b.message.trim():'';
- if(!message)throw fail(400,'Please enter a message');
- if(message.length>1000)throw fail(400,'Message must be 1000 characters or fewer');
- const apiKey=process.env.GEMINI_API_KEY;
- if(!apiKey)throw fail(503,'AI assistant is currently unavailable');
- const model=(process.env.GEMINI_MODEL||'gemini-3.5-flash-lite').trim();
- const contents=[];
- if(Array.isArray(b.history)){
-   for(const turn of b.history.slice(-6)){
-     const role=turn?.role==='model'?'model':turn?.role==='user'?'user':null;
-     const text=typeof turn?.text==='string'?turn.text.trim().slice(0,1000):'';
-     if(role&&text)contents.push({role,parts:[{text}]});
-   }
- }
- contents.push({role:'user',parts:[{text:message}]});
- try{
-   const response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{
-     method:'POST',
-     headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},
-     body:JSON.stringify({
-       system_instruction:{parts:[{text:CHAT_SYSTEM_PROMPT}]},
-       contents,
-       generationConfig:{temperature:0.7,maxOutputTokens:400}
-     }),
-     signal:AbortSignal.timeout(15000)
-   });
-   const data=await response.json().catch(()=>null);
-   if(!response.ok){
-     console.error('Gemini API error:',response.status,data?.error?.message||'Request failed');
-     throw fail(response.status===429?429:502,'AI assistant could not respond right now');
-   }
-   const reply=(data?.candidates?.[0]?.content?.parts||[]).map(p=>typeof p?.text==='string'?p.text:'').join('').trim();
-   if(!reply)throw fail(502,'AI assistant returned an empty response');
-   return {reply};
- }catch(err){
-   if(err?.status)throw err;
-   console.error('Chat request failed:',err?.name||'',err?.message||'Unknown error');
-   throw fail(err?.name==='TimeoutError'?504:502,'AI assistant is temporarily unreachable');
- }
+// System prompt guiding the EcoStream AI Assistant
+const CHAT_SYSTEM_PROMPT = [
+  'You are the EcoStream AI Assistant, a friendly and practical',
+  'sustainability guide built into the EcoStream web app. Help users',
+  'with everyday eco-actions, sustainability tips, UN Sustainable',
+  'Development Goals (SDG 13 Climate Action, SDG 12 Responsible',
+  'Consumption, SDG 11 Sustainable Cities), and using EcoStream',
+  'features: logging 13 eco-actions on the Tracker, watching 12 curated',
+  'climate videos (+15 pts each), maintaining daily streaks, leveling',
+  'up (every 200 XP), unlocking 12 achievement badges, checking weekly',
+  'goals, and exploring personalized recommendations. Mention when',
+  'relevant that EcoStream CO2 numbers are illustrative educational',
+  'estimates. Keep replies concise, encouraging, and easy to read',
+  '(2 to 4 short sentences or a brief list).'
+].join(' ');
+
+async function handleChat(b) {
+  // 1. Input validation
+  const message = typeof b?.message === 'string' ? b.message.trim() : '';
+  if (!message) {
+    throw fail(400, 'Please enter a message');
+  }
+  if (message.length > 1000) {
+    throw fail(400, 'Message must be 1000 characters or fewer');
+  }
+
+  // 2. Gemini API configuration
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw fail(503, 'AI assistant is currently unavailable');
+  }
+  const model = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
+
+  // 3. Build conversation payload (last 6 turns + current user message)
+  const contents = [];
+  if (Array.isArray(b.history)) {
+    for (const turn of b.history.slice(-6)) {
+      const role =
+        turn?.role === 'model'
+          ? 'model'
+          : turn?.role === 'user'
+            ? 'user'
+            : null;
+      const text =
+        typeof turn?.text === 'string' ? turn.text.trim().slice(0, 1000) : '';
+      if (role && text) {
+        contents.push({ role, parts: [{ text }] });
+      }
+    }
+  }
+  contents.push({ role: 'user', parts: [{ text: message }] });
+
+  // 4. Gemini API call and error handling
+  try {
+    const response = await fetch(
+      'https://generativelanguage.googleapis.com/v1beta/models/' +
+        `${encodeURIComponent(model)}:generateContent`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: CHAT_SYSTEM_PROMPT }] },
+          contents,
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 400
+          }
+        }),
+        signal: AbortSignal.timeout(15000)
+      }
+    );
+
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      console.error(
+        'Gemini API error:',
+        response.status,
+        data?.error?.message || 'Request failed'
+      );
+      throw fail(
+        response.status === 429 ? 429 : 502,
+        'AI assistant could not respond right now'
+      );
+    }
+
+    // 5. Extract and return assistant reply
+    const reply = (data?.candidates?.[0]?.content?.parts || [])
+      .map((p) => (typeof p?.text === 'string' ? p.text : ''))
+      .join('')
+      .trim();
+
+    if (!reply) {
+      throw fail(502, 'AI assistant returned an empty response');
+    }
+
+    return { reply };
+  } catch (err) {
+    if (err?.status) {
+      throw err;
+    }
+    console.error(
+      'Chat request failed:',
+      err?.name || '',
+      err?.message || 'Unknown error'
+    );
+    throw fail(
+      err?.name === 'TimeoutError' ? 504 : 502,
+      'AI assistant is temporarily unreachable'
+    );
+  }
 }
 async function api(req,res,pathname){
  if(req.method==='GET'&&pathname==='/api/health'){await db.command({ping:1});return json(res,200,{status:'ok',database:'mongodb'})}
@@ -113,7 +185,10 @@ async function api(req,res,pathname){
    const token=cookie(req,'ecostream_session');if(token)await db.collection('sessions').deleteOne({tokenHash:tokenHash(token)});
    return json(res,200,{ok:true},{'Set-Cookie':sessionCookie(req,'',true)});
  }
- if(pathname==='/api/chat'&&req.method==='POST')return json(res,200,await handleChat(b));
+  // AI Chatbot route (POST /api/chat)
+  if (pathname === '/api/chat' && req.method === 'POST') {
+    return json(res, 200, await handleChat(b));
+  }
  const user=await getUser(req);
  if(!user)throw fail(401,'Please sign in to continue');
  if(pathname==='/api/state'&&req.method==='GET')return json(res,200,await getState(user));
